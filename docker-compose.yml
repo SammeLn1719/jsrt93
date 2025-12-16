@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: bookstore_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bookstore
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./03_create_database.sql:/docker-entrypoint-initdb.d/01_create_database.sql
+      - ./04_create_roles.sql:/docker-entrypoint-initdb.d/02_create_roles.sql
+      - ./05_create_audit_triggers.sql:/docker-entrypoint-initdb.d/03_create_audit_triggers.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bookstore_network
+
+  web:
+    build: .
+    container_name: bookstore_web
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/bookstore
+      FLASK_ENV: development
+      FLASK_DEBUG: 1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    networks:
+      - bookstore_network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: bookstore_pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@bookstore.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bookstore_network
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  bookstore_network:
+    driver: bridge
+

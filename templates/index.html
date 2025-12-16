@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База данных книжного магазина</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-book"></i> База данных книжного магазина</h1>
+                <div class="stats-bar" id="statsBar">
+                    <div class="stat-item">
+                        <span class="stat-label">Клиенты:</span>
+                        <span class="stat-value" id="statCustomers">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Книги:</span>
+                        <span class="stat-value" id="statBooks">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Заказы:</span>
+                        <span class="stat-value" id="statOrders">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Продажи:</span>
+                        <span class="stat-value" id="statSales">-</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="tables">
+                <i class="fas fa-table"></i> Таблицы
+            </button>
+            <button class="tab-btn" data-tab="queries">
+                <i class="fas fa-code"></i> Запросы
+            </button>
+            <button class="tab-btn" data-tab="predefined">
+                <i class="fas fa-list"></i> Предопределенные запросы
+            </button>
+            <button class="tab-btn" data-tab="audit">
+                <i class="fas fa-shield-alt"></i> Журнал аудита
+            </button>
+            <button class="tab-btn" data-tab="roles">
+                <i class="fas fa-users"></i> Роли
+            </button>
+        </nav>
+
+        <!-- Tab Content: Tables -->
+        <div class="tab-content active" id="tables">
+            <div class="section-header">
+                <h2><i class="fas fa-database"></i> Просмотр таблиц</h2>
+                <select id="tableSelect" class="table-select">
+                    <option value="">Выберите таблицу...</option>
+                </select>
+            </div>
+            <div class="table-container" id="tableContainer">
+                <div class="empty-state">
+                    <i class="fas fa-table"></i>
+                    <p>Выберите таблицу для просмотра данных</p>
+                </div>
+            </div>
+            <div class="pagination" id="tablePagination" style="display: none;"></div>
+        </div>
+
+        <!-- Tab Content: Queries -->
+        <div class="tab-content" id="queries">
+            <div class="section-header">
+                <h2><i class="fas fa-terminal"></i> Выполнение SQL запросов</h2>
+            </div>
+            <div class="query-editor">
+                <textarea id="queryInput" placeholder="Введите SELECT запрос...&#10;&#10;Пример:&#10;SELECT * FROM books LIMIT 10;"></textarea>
+                <div class="query-actions">
+                    <button class="btn btn-primary" onclick="executeQuery()">
+                        <i class="fas fa-play"></i> Выполнить
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearQuery()">
+                        <i class="fas fa-eraser"></i> Очистить
+                    </button>
+                </div>
+            </div>
+            <div class="query-results" id="queryResults"></div>
+        </div>
+
+        <!-- Tab Content: Predefined Queries -->
+        <div class="tab-content" id="predefined">
+            <div class="section-header">
+                <h2><i class="fas fa-bookmark"></i> Предопределенные запросы</h2>
+            </div>
+            <div class="queries-list" id="queriesList"></div>
+        </div>
+
+        <!-- Tab Content: Audit -->
+        <div class="tab-content" id="audit">
+            <div class="section-header">
+                <h2><i class="fas fa-history"></i> Журнал аудита</h2>
+                <select id="auditTableFilter" class="table-select">
+                    <option value="">Все таблицы</option>
+                </select>
+            </div>
+            <div class="table-container" id="auditContainer">
+                <div class="loading">Загрузка...</div>
+            </div>
+            <div class="pagination" id="auditPagination"></div>
+        </div>
+
+        <!-- Tab Content: Roles -->
+        <div class="tab-content" id="roles">
+            <div class="section-header">
+                <h2><i class="fas fa-user-shield"></i> Роли базы данных</h2>
+            </div>
+            <div class="table-container" id="rolesContainer">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Загрузка...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
